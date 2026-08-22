@@ -4,6 +4,7 @@ A compact Tetris-style game rendered like a classic 128x64 OLED screen,
 ported to ArcaOS / OS/2 with SDL 2.
 
 * **Upstream project & official URL:** <https://sites.google.com/view/tinytris>
+* **ArcaOS Port:** <https://github.com/OS2World/GAME-SDL-PUZZLE-TinyTrisPC>
 * **Original developer:** Daniel Champagne (phoenixbozo), 2019-2021
 * **License:** GNU GPL v3 or later (see `COPYING.txt`)
 * **This release:** 2.3 Release 1 - OS/2 (ArcaOS) SDL2 port
