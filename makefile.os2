@@ -1,0 +1,96 @@
+# =====================================================================
+#  TinyTris v2.3 (SDL2 port) - OS/2 (ArcaOS) build
+# ---------------------------------------------------------------------
+#  Toolchain : GCC 9 / kLIBC + SDL2 + SDL2_mixer (RPM environment)
+#  Output    : tinytris.exe  (OMF, linked through WLINK via emxomfld)
+#  Log       : compile.cmd tee's everything into compile.log
+#
+#  Notes:
+#   - CC is a FORCED assignment: the build environment exports
+#     CXX=gcc, and "?=" would let other imported variables win
+#     once and produce confusing link errors (boswars lesson).
+#   - -Zomf produces OMF objects so WLINK can consume tinytris.def
+#     (WINDOWAPI / bldlevel DESCRIPTION / STACKSIZE).  This routes
+#     linking through emxomfld, which needs the EMXOMFLD_* environment
+#     variables that compile.cmd sets.
+# =====================================================================
+
+# ---------------------------------------------------------------------
+# Toolchain (override any of these on the command line)
+# ---------------------------------------------------------------------
+CC      := gcc
+
+ifdef UNIXROOT
+UR := $(subst \,/,$(UNIXROOT))
+else
+UR := /usr
+endif
+
+# Recipes must run through a POSIX shell - cmd.exe cannot parse
+# "mkdir -p" or "rm -rf".  Detect sh/bash/ksh under the RPM tree
+# (%UNIXROOT%\usr\bin) and FORCE it - plain assignment, so an imported
+# environment SHELL (often cmd.exe) cannot win.
+SH_DIRS := $(UR)/usr/bin $(UR)/bin
+SH_FOUND := $(firstword $(wildcard \
+              $(addsuffix /sh.exe,$(SH_DIRS)) \
+              $(addsuffix /bash.exe,$(SH_DIRS)) \
+              $(addsuffix /ksh.exe,$(SH_DIRS))))
+ifeq ($(strip $(SH_FOUND)),)
+$(error no POSIX shell found in $(SH_DIRS) - install one: yum install bash)
+endif
+SHELL := $(SH_FOUND)
+.SHELLFLAGS := -c
+
+SDL2DIR   ?= $(UR)/usr
+
+BIN       := tinytris.exe
+B         := obj
+DEF_FILE  := src/tinytris.def
+
+# ---------------------------------------------------------------------
+# Flags
+# ---------------------------------------------------------------------
+ifeq ($(DEBUG),1)
+OPTFLAGS := -g -O0
+else
+OPTFLAGS := -O2
+endif
+
+CFLAGS := -Isrc -I$(SDL2DIR)/include/SDL2 -I$(SDL2DIR)/include \
+          $(OPTFLAGS) -Zomf -MMD -MP
+
+LDFLAGS := -Zomf
+LDLIBS  := -L$(SDL2DIR)/lib -lSDL2_mixer -lSDL2
+
+# ---------------------------------------------------------------------
+# Sources
+# ---------------------------------------------------------------------
+SRCS := src/tinytrisPC.c src/Widjet.c
+OBJS := $(patsubst src/%.c,$(B)/src/%.o,$(SRCS))
+DEPS := $(OBJS:.o=.d)
+
+# ---------------------------------------------------------------------
+# Rules
+# ---------------------------------------------------------------------
+.PHONY: all clean help
+
+all: $(BIN)
+
+$(BIN): $(OBJS) $(DEF_FILE)
+	$(CC) $(OBJS) -o $@ $(LDFLAGS) $(LDLIBS) $(DEF_FILE)
+
+$(B)/src/%.o: src/%.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+clean:
+	rm -rf $(B) $(BIN)
+
+help:
+	@echo "TinyTris v2.3 (SDL2 port) - OS/2 (ArcaOS) build"
+	@echo "  make -f makefile.os2            build -> $(BIN)"
+	@echo "  make -f makefile.os2 DEBUG=1    debug build (-g -O0)"
+	@echo "  make -f makefile.os2 clean      remove $(B)/ and $(BIN)"
+	@echo "Overridable: CC SDL2DIR"
+
+-include $(DEPS)
