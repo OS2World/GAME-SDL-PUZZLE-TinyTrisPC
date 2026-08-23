@@ -9,6 +9,8 @@ ported to ArcaOS / OS/2 with SDL 2.
 * **License:** GNU GPL v3 or later (see `COPYING.txt`)
 * **This release:** 2.3 Release 1 - OS/2 (ArcaOS) SDL2 port
 
+![TinyTris ScreenShot](/doc/TinyTris.png)
+
 ---
 
 ## Requirements
