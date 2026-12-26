@@ -30,14 +30,17 @@ Compile with command line on linux terminal:
 gcc -o tinytrisPC tinytrisPC.c Widjet.c -lSDL2 -lSDL2_mixer `sdl2-config --libs --cflags`
 */
 
-#include <SDL2/SDL.h>
-#include <SDL2/SDL_mixer.h>
+#include <SDL3/SDL.h>
+#include "sdl3_mixer_compat.h"
+#include "sdl3_window_compat.h"
+#include <stdio.h>
+#include <stdlib.h>
 //#include <windows.h> //For windows only
 #include "Widjet.h"
 
 #define delay(ZART)  SDL_Delay(ZART)
 #define spin2 6
-// SDL2 port: Input.key is indexed by SCANCODE (SDL_NUM_SCANCODES
+// SDL2 port: Input.key is indexed by SCANCODE (SDL_SCANCODE_COUNT
 // entries); SDL2 keycodes for non-ASCII keys carry the 0x40000000
 // scancode mask and cannot be used as array indexes.
 #define TINYJOYPAD_RIGHT widjet.Event.key[SDL_SCANCODE_RIGHT]
@@ -280,30 +283,30 @@ void ToggleFullscreen(Widjet *w,config *CFG);
 void CheckGlobalKeys(Widjet *w,config *CFG);
 
 int JoystickUpdateEvents(SDL_Joystick** joyst,Input* in){
-if (NumberofJoystick!=0) {SDL_JoystickUpdate();
+if (NumberofJoystick!=0) {SDL_UpdateJoysticks();
 in->JoyButton0=0;
 in->JoyHatR=0;
 in->JoyHatL=0;
 in->JoyHatD=0;
 if (NumberofJoystick!=0) {
 //joystick
-	if (SDL_JoystickGetButton(*joyst,0)) {in->JoyButton0=1;}
-	if (SDL_JoystickGetButton(*joyst,2)) {in->JoyButton0=1;}
-	if (SDL_JoystickGetButton(*joyst,1)) {in->JoyButton0=1;}
-	if (SDL_JoystickGetButton(*joyst,3)) {in->JoyButton0=1;}
+	if (SDL_GetJoystickButton(*joyst,0)) {in->JoyButton0=1;}
+	if (SDL_GetJoystickButton(*joyst,2)) {in->JoyButton0=1;}
+	if (SDL_GetJoystickButton(*joyst,1)) {in->JoyButton0=1;}
+	if (SDL_GetJoystickButton(*joyst,3)) {in->JoyButton0=1;}
 
-	if ((SDL_JoystickGetHat(*joyst,0))==SDL_HAT_RIGHT) {in->JoyHatR=1;}
-	if ((SDL_JoystickGetHat(*joyst,0))==SDL_HAT_LEFT) {in->JoyHatL=1;}
-	if ((SDL_JoystickGetHat(*joyst,0))==SDL_HAT_DOWN) {in->JoyHatD=1;}
+	if ((SDL_GetJoystickHat(*joyst,0))==SDL_HAT_RIGHT) {in->JoyHatR=1;}
+	if ((SDL_GetJoystickHat(*joyst,0))==SDL_HAT_LEFT) {in->JoyHatL=1;}
+	if ((SDL_GetJoystickHat(*joyst,0))==SDL_HAT_DOWN) {in->JoyHatD=1;}
 
-	if ((SDL_JoystickGetHat(*joyst,0))==SDL_HAT_RIGHTUP) {in->JoyHatR=1;}
-	if ((SDL_JoystickGetHat(*joyst,0))==SDL_HAT_LEFTUP) {in->JoyHatL=1;}
-	if ((SDL_JoystickGetHat(*joyst,0))==SDL_HAT_LEFTDOWN) {in->JoyHatD=1;in->JoyHatL=1;}
-	if ((SDL_JoystickGetHat(*joyst,0))==SDL_HAT_RIGHTDOWN) {in->JoyHatD=1;in->JoyHatR=1;}
+	if ((SDL_GetJoystickHat(*joyst,0))==SDL_HAT_RIGHTUP) {in->JoyHatR=1;}
+	if ((SDL_GetJoystickHat(*joyst,0))==SDL_HAT_LEFTUP) {in->JoyHatL=1;}
+	if ((SDL_GetJoystickHat(*joyst,0))==SDL_HAT_LEFTDOWN) {in->JoyHatD=1;in->JoyHatL=1;}
+	if ((SDL_GetJoystickHat(*joyst,0))==SDL_HAT_RIGHTDOWN) {in->JoyHatD=1;in->JoyHatR=1;}
 
-if (SDL_JoystickGetAxis(*joyst,0)>10000) {in->JoyHatR=1;}
-if (SDL_JoystickGetAxis(*joyst,0)<-10000) {in->JoyHatL=1;}
-if (SDL_JoystickGetAxis(*joyst,1)>10000) {in->JoyHatD=1;}
+if (SDL_GetJoystickAxis(*joyst,0)>10000) {in->JoyHatR=1;}
+if (SDL_GetJoystickAxis(*joyst,0)<-10000) {in->JoyHatL=1;}
+if (SDL_GetJoystickAxis(*joyst,1)>10000) {in->JoyHatD=1;}
 //-32768 à 32768
 }
 
@@ -323,11 +326,11 @@ void ToggleFullscreen(Widjet *w,config *CFG){
 Uint32 wflags;
 if (g_window==NULL) {return;}
 wflags=SDL_GetWindowFlags(g_window);
-CFG->FullScreen=(wflags & SDL_WINDOW_FULLSCREEN_DESKTOP)?0:1;
-if (SDL_SetWindowFullscreen(g_window,(CFG->FullScreen==1)?
-        SDL_WINDOW_FULLSCREEN_DESKTOP:0)!=0) {
+CFG->FullScreen=(wflags & SDL_WINDOW_FULLSCREEN)?0:1;
+if (!SDL_SetWindowFullscreen(g_window,CFG->FullScreen==1)) {
   fprintf(stderr,"SDL_SetWindowFullscreen failed: %s\n",SDL_GetError());
 }
+SDL_SyncWindow(g_window);
 w->render=SDL_GetWindowSurface(g_window);
 if (w->render!=NULL) {w->Event.w=w->render->w;w->Event.h=w->render->h;}
 SaveConfig(CFG);
@@ -339,8 +342,8 @@ SaveConfig(CFG);
 // cleanup path (mixer/sounds freed).
 void CheckGlobalKeys(Widjet *w,config *CFG){
 static int AltEnterWasDown=0;
-int AltEnter=((w->Event.key[SDL_SCANCODE_RETURN]!=0)&&((SDL_GetModState()&KMOD_ALT)!=0));
-int CtrlX=((w->Event.key[SDL_SCANCODE_X]!=0)&&((SDL_GetModState()&KMOD_CTRL)!=0));
+int AltEnter=((w->Event.key[SDL_SCANCODE_RETURN]!=0)&&((SDL_GetModState()&SDL_KMOD_ALT)!=0));
+int CtrlX=((w->Event.key[SDL_SCANCODE_X]!=0)&&((SDL_GetModState()&SDL_KMOD_CTRL)!=0));
 if ((AltEnter!=0)&&(AltEnterWasDown==0)) {
   ToggleFullscreen(w,CFG);
 }
@@ -351,8 +354,8 @@ if (CtrlX!=0) {w->Event.quit=1;}
 int main(int argc,char *argv[]){
 uint32_t delay1=0,delay2=0,delay3=0;
 
-SDL_Init(SDL_INIT_EVERYTHING);
-SDL_JoystickEventState(SDL_DISABLE);
+SDL_Init(SDL_INIT_VIDEO|SDL_INIT_AUDIO|SDL_INIT_JOYSTICK);
+SDL_SetJoystickEventsEnabled(false);
 Mix_OpenAudio(44100, MIX_DEFAULT_FORMAT, MIX_DEFAULT_CHANNELS,1024) ; 
 Mix_AllocateChannels(7);
 Mix_Volume(1, MIX_MAX_VOLUME);
@@ -380,17 +383,13 @@ Mix_VolumeChunk(START, (MIX_MAX_VOLUME/2));
 Mix_VolumeChunk(NEXT_LEVEL, MIX_MAX_VOLUME/2);
 Mix_VolumeChunk(END, MIX_MAX_VOLUME);
 //FreeConsole(); //efface le terminal pour windows
-SDL_ShowCursor(SDL_DISABLE);
+SDL_HideCursor();
 Widjet widjet={NULL};
 config CFG={0,1024,768};
 LoadConfig(&CFG);
 // OS/2 port: enforce a minimum resolution of 1024x768
 if ((CFG.resx<1024)||(CFG.resy<768)) {CFG.resx=1024;CFG.resy=768;}
-Uint32 FLAG=0;
-if (CFG.FullScreen==1)    {FLAG=SDL_WINDOW_FULLSCREEN_DESKTOP;}
-g_window=SDL_CreateWindow("Tiny tris v2.3 (2019-2021)",
-        SDL_WINDOWPOS_CENTERED,SDL_WINDOWPOS_CENTERED,
-        CFG.resx,CFG.resy,FLAG);
+g_window=CompatCreateWindow("Tiny tris v2.3 (2019-2021)",CFG.resx,CFG.resy,CFG.FullScreen==1,0);
 if (g_window==NULL) {
   fprintf(stderr,"SDL_CreateWindow failed: %s\n",SDL_GetError());
   Mix_CloseAudio();
@@ -402,15 +401,17 @@ WidjetInit(&widjet);
 widjet.Event.w=CFG.resx;
 widjet.Event.h=CFG.resy;
 SDL_Joystick* Joyst=NULL;
-NumberofJoystick=SDL_NumJoysticks();
+int JoyCount=0;
+SDL_JoystickID *JoyIds=SDL_GetJoysticks(&JoyCount);
+NumberofJoystick=(uint8_t)JoyCount;
 if (NumberofJoystick>=1) {
-Joyst=SDL_JoystickOpen(0);
+Joyst=SDL_OpenJoystick(JoyIds[0]);
 if ( Joyst == NULL ){NumberofJoystick=0;fprintf(stderr,"Erreur joystick\n");
 }else{
 if (JoystickUpdateEvents(&Joyst,&widjet.Event)) {NumberofJoystick=0;}
 }
 }
-SDL_JoystickEventState(SDL_DISABLE);
+SDL_SetJoystickEventsEnabled(false);
 reset_Score_TTRIS();
 Mix_PlayMusic(music, -1);
 MENU:;
@@ -605,17 +606,17 @@ for(xx=0;xx<128;xx++){
 rec.x=(xx*DividerX);
 rec.y=(yy*Dividery);
 if (((xx>43)&&(xx<84))) {
-	COL_MAP=SDL_MapRGB(ren->format,200,230,255);
+	COL_MAP=SDL_MapSurfaceRGB(ren,200,230,255);
 rec.x=(xx*DividerX)+rand()%2;
 rec.y=(yy*Dividery)+rand()%2;
 	}else{
 		
-	if (yy<19){	COL_MAP=SDL_MapRGB(ren->format,230,230,255);}else{
-COL_MAP=SDL_MapRGB(ren->format,195-yy,195-yy,255-(yy-12));
+	if (yy<19){	COL_MAP=SDL_MapSurfaceRGB(ren,230,230,255);}else{
+COL_MAP=SDL_MapSurfaceRGB(ren,195-yy,195-yy,255-(yy-12));
 		}
 		}
 
-SDL_FillRect(ren,&rec,(VideoBuff[yy][xx]*COL_MAP));
+SDL_FillSurfaceRect(ren,&rec,(VideoBuff[yy][xx]*COL_MAP));
 }}
 // SDL1's SDL_Flip: upload the drawn window surface to the screen
 if (g_window!=NULL) {SDL_UpdateWindowSurface(g_window);}
@@ -1130,7 +1131,7 @@ Level_TTRIS=0;
 Nb_of_line_F_TTRIS=0;
 Scores_TTRIS=0;
 	}
-SDL_FreeSurface(TMP_);
+SDL_DestroySurface(TMP_);
 }}
 
 void save_HIGHSCORE_TTRIS(void){
@@ -1141,7 +1142,7 @@ putpixel(TMP_,550,143,Level_TTRIS);
 putpixel(TMP_,125,302,Nb_of_line_F_TTRIS);
 putpixel(TMP_,553,302,Scores_TTRIS);
 SDL_SaveBMP(TMP_,"CONTROL.bmp");
-SDL_FreeSurface(TMP_);
+SDL_DestroySurface(TMP_);
 }}
 
 void Check_NEW_RECORD(void){
@@ -1151,7 +1152,7 @@ SDL_Surface *TMP_=SDL_LoadBMP("CONTROL.bmp");
 if ((getpixel(TMP_,412,262)!=((0b10101010))||(Scores_TTRIS>getpixel(TMP_,553,302))))  {
 Save_=1;
 }
-SDL_FreeSurface(TMP_);
+SDL_DestroySurface(TMP_);
 }
 if (Save_==1) {save_HIGHSCORE_TTRIS(); }
 }

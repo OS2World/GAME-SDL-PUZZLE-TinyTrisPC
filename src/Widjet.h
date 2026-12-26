@@ -37,12 +37,12 @@ gcc -Wall -o  "%e" "%f" -no-pie Widjet.c  -lSDL -lSDL_mixer
 #ifndef WIDJET_H
 #define WIDJET_H
 
-#include <SDL2/SDL.h>
+#include <SDL3/SDL.h>
 
 //structure
 typedef struct Input{
 //clavier
-char key[SDL_NUM_SCANCODES];
+char key[SDL_SCANCODE_COUNT];
 int w,h,MOVE,RESIZE;
 char quit;
 //joystick

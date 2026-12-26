@@ -1,7 +1,7 @@
 # =====================================================================
-#  TinyTris v2.3 (SDL2 port) - OS/2 (ArcaOS) build
+#  TinyTris v2.3 (SDL3 port) - OS/2 (ArcaOS) build
 # ---------------------------------------------------------------------
-#  Toolchain : GCC 9 / kLIBC + SDL2 + SDL2_mixer (RPM environment)
+#  Toolchain : GCC 9 / kLIBC + SDL3 + SDL3_mixer (LIB-SDL3)
 #  Output    : tinytris.exe  (OMF, linked through WLINK via emxomfld)
 #  Log       : compile.cmd tee's everything into compile.log
 #
@@ -41,7 +41,8 @@ endif
 SHELL := $(SH_FOUND)
 .SHELLFLAGS := -c
 
-SDL2DIR   ?= $(UR)/usr
+# SDL3 for OS/2 build tree (sdl3 and SDL3_mixer)
+SDL3DIR   ?= ../../LIBs/LIB-SDL3
 
 BIN       := tinytris.exe
 B         := obj
@@ -56,25 +57,30 @@ else
 OPTFLAGS := -O2
 endif
 
-CFLAGS := -Isrc -I$(SDL2DIR)/include/SDL2 -I$(SDL2DIR)/include \
-          $(OPTFLAGS) -Zomf -MMD -MP
+CFLAGS := -Isrc -I$(SDL3DIR)/sdl3/include -I$(SDL3DIR)/addons/mixer/include \
+          $(OPTFLAGS) -mstackrealign -Zomf -MMD -MP
 
 LDFLAGS := -Zomf
-LDLIBS  := -L$(SDL2DIR)/lib -lSDL2_mixer -lSDL2
+LDLIBS  := $(SDL3DIR)/addons/out/sdl3mix.a $(SDL3DIR)/package/out/sdl3.a
 
 # ---------------------------------------------------------------------
 # Sources
 # ---------------------------------------------------------------------
-SRCS := src/tinytrisPC.c src/Widjet.c
+SRCS := src/tinytrisPC.c src/Widjet.c src/sdl3_mixer_compat.c
 OBJS := $(patsubst src/%.c,$(B)/src/%.o,$(SRCS))
 DEPS := $(OBJS:.o=.d)
 
 # ---------------------------------------------------------------------
 # Rules
 # ---------------------------------------------------------------------
-.PHONY: all clean help
+.PHONY: all clean help dlls
 
-all: $(BIN)
+all: $(BIN) dlls
+
+# the DLLs and CONTROL.bmp (high score) go next to the exe
+dlls:
+	cp $(SDL3DIR)/sdl3.dll $(SDL3DIR)/addons/sdl3mix.dll .
+	test -f CONTROL.bmp || cp doc/CONTROL.bmp .
 
 $(BIN): $(OBJS) $(DEF_FILE)
 	$(CC) $(OBJS) -o $@ $(LDFLAGS) $(LDLIBS) $(DEF_FILE)
@@ -84,13 +90,13 @@ $(B)/src/%.o: src/%.c
 	$(CC) $(CFLAGS) -c $< -o $@
 
 clean:
-	rm -rf $(B) $(BIN)
+	rm -rf $(B) $(BIN) sdl3.dll sdl3mix.dll
 
 help:
-	@echo "TinyTris v2.3 (SDL2 port) - OS/2 (ArcaOS) build"
+	@echo "TinyTris v2.3 (SDL3 port) - OS/2 (ArcaOS) build"
 	@echo "  make -f makefile.os2            build -> $(BIN)"
 	@echo "  make -f makefile.os2 DEBUG=1    debug build (-g -O0)"
 	@echo "  make -f makefile.os2 clean      remove $(B)/ and $(BIN)"
-	@echo "Overridable: CC SDL2DIR"
+	@echo "Overridable: CC SDL3DIR"
 
 -include $(DEPS)

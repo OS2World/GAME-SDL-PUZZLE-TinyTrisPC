@@ -7,7 +7,7 @@ ported to ArcaOS / OS/2 with SDL 2.
 * **ArcaOS Port:** <https://github.com/OS2World/GAME-SDL-PUZZLE-TinyTrisPC>
 * **Original developer:** Daniel Champagne (phoenixbozo), 2019-2021
 * **License:** GNU GPL v3 or later (see `COPYING.txt`)
-* **This release:** 2.3 Release 1 - OS/2 (ArcaOS) SDL2 port
+* **This release:** 2.3 Release 2 - OS/2 (ArcaOS) SDL3 port
 
 ![TinyTris ScreenShot](/doc/TinyTris.png)
 
@@ -15,11 +15,17 @@ ported to ArcaOS / OS/2 with SDL 2.
 
 ## Requirements
 
-* ArcaOS 5.x (or OS/2 4.5x with kLIBC) with the RPM environment
-* Runtime libraries: SDL2 (`sdl2` RPM) and SDL2 mixer (`SDL2_mixer`),
-  plus the kLIBC runtime - all normally present on an up-to-date ArcaOS
-  installation
+* ArcaOS 5.x with the kLIBC runtime (`libcn0`, `libgcc1`)
+* SDL3 and SDL3 mixer: `sdl3.dll` and `sdl3mix.dll`, included in the release zip
 * A display of at least 1024x768
+
+## 2.3 Release 2 (SDL3)
+
+* Moved from SDL 2 to SDL 3 and SDL 3 mixer (`src/sdl3_mixer_compat.c` maps the
+  mixer calls).  SDL3 for OS/2 is still an alpha port.
+* Built with `compile.cmd`; it expects the SDL3 build tree in `../../LIBs/LIB-SDL3`
+  (set `SDL3DIR` to change it).
+* Tried only in an ArcaOS virtual machine; sound and joystick are not verified.
 
 ## Running
 
@@ -43,7 +49,7 @@ its high score inside `CONTROL.bmp`.
 A joystick is supported if one is connected: hat / d-pad moves, any
 button rotates or starts.
 
-Sound effects play through SDL2_mixer; the background track
+Sound effects play through SDL3 mixer; the background track
 (`SND\Eternam2.wav`) loops during play.
 
 ## What's new in 2.3 Release 1

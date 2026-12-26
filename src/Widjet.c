@@ -34,7 +34,7 @@ Compile with (GEANY) on linux:
 gcc -Wall -o  "%e" "%f" -no-pie Widjet.c  -lSDL -lSDL_mixer
 */
 
-#include <SDL2/SDL.h>
+#include <SDL3/SDL.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -94,28 +94,27 @@ while(SDL_PollEvent(&event))
 {
 switch (event.type)
 {
-case SDL_WINDOWEVENT:
-if (event.window.event==SDL_WINDOWEVENT_EXPOSED) {
+case SDL_EVENT_WINDOW_EXPOSED:
 in->MOVE=1;
-} else if (event.window.event==SDL_WINDOWEVENT_RESIZED) {
+break;
+case SDL_EVENT_WINDOW_RESIZED:
 in->RESIZE=1;
 in->w=event.window.data1;in->h=event.window.data2;
-}
 break;
-case SDL_KEYDOWN:
+case SDL_EVENT_KEY_DOWN:
 // Input.key is indexed by scancode (see Widjet.h / tinytrisPC.c)
-if (event.key.keysym.scancode<SDL_NUM_SCANCODES) {in->key[event.key.keysym.scancode]=1;}
+if (event.key.scancode<SDL_SCANCODE_COUNT) {in->key[event.key.scancode]=1;}
 break;
-case SDL_KEYUP:
-if (event.key.keysym.scancode<SDL_NUM_SCANCODES) {in->key[event.key.keysym.scancode]=0;}
+case SDL_EVENT_KEY_UP:
+if (event.key.scancode<SDL_SCANCODE_COUNT) {in->key[event.key.scancode]=0;}
 break;
-case SDL_MOUSEMOTION:
+case SDL_EVENT_MOUSE_MOTION:
 break;
-case SDL_MOUSEBUTTONDOWN:
+case SDL_EVENT_MOUSE_BUTTON_DOWN:
 break;
-case SDL_MOUSEBUTTONUP:
+case SDL_EVENT_MOUSE_BUTTON_UP:
 break;
-case SDL_QUIT:
+case SDL_EVENT_QUIT:
 in->quit = 1;
 break;
 default:
@@ -131,7 +130,7 @@ void putpixel(SDL_Surface *surface, int x, int y, Uint32 pixel)
 {
 if (((x<surface->w) && (x>=0)) &&((y<surface->h) && (y>=0))) {
  int Bytes=0;
-Bytes = surface->format->BytesPerPixel;
+Bytes = SDL_BYTESPERPIXEL(surface->format);
 Uint8 *p = (Uint8 *)surface->pixels + y * surface->pitch + x * Bytes;
 switch(Bytes) {
 case 1:
@@ -160,7 +159,7 @@ break;
 Uint32 getpixel(SDL_Surface *surface, int x, int y){
 //overflow detect
 if (((x<surface->w) && (x>=0)) &&((y<surface->h) && (y>=0))) {
-int bpp = surface->format->BytesPerPixel;
+int bpp = SDL_BYTESPERPIXEL(surface->format);
 Uint8 *p = (Uint8 *)surface->pixels + y * surface->pitch + x * bpp;
 switch(bpp) {
     case 1:
@@ -190,7 +189,7 @@ switch(bpp) {
 
 void WidjetFree(Widjet *Structure){
 // the window surface is owned by the window: it is released with
-// SDL_DestroyWindow in main(), never with SDL_FreeSurface
+// SDL_DestroyWindow in main(), never with SDL_DestroySurface
 (void)Structure;
 }
 
