@@ -19,6 +19,10 @@ ported to ArcaOS / OS/2 with SDL 2.
 * SDL3 and SDL3 mixer: `sdl3.dll` and `sdl3mix.dll`, included in the release zip
 * A display of at least 1024x768
 
+## 2.3 Release 3 (SDL3)
+
+* The game can also be started with Space or Enter, not only Left Ctrl.
+
 ## 2.3 Release 2 (SDL3)
 
 * Moved from SDL 2 to SDL 3 and SDL 3 mixer (`src/sdl3_mixer_compat.c` maps the
@@ -41,7 +45,7 @@ its high score inside `CONTROL.bmp`.
 | Left / Right arrows | Move the falling piece (hold to repeat) |
 | Down arrow | Fast drop |
 | Left Ctrl | Rotate the piece |
-| Left Ctrl (title screen) | Start the game |
+| Left Ctrl, Space or Enter (title screen) | Start the game |
 | Esc | Quit the current game back to the end screen |
 | **Alt+Enter** | Toggle fullscreen / window *(new in Release 1)* |
 | **Ctrl+X** | Exit the program immediately *(new in Release 1)* |

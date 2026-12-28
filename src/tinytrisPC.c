@@ -429,7 +429,10 @@ UpdateEvents(&widjet.Event);
 CheckGlobalKeys(&widjet,&CFG);
 JoystickUpdateEvents(&Joyst,&widjet.Event); //récupération des evenement
 PIECEs_TTRIS=PSEUDO_RND_TTRIS();
-if ((widjet.Event.key[SDL_SCANCODE_LCTRL])||(widjet.Event.JoyButton0)) {reset_Score_TTRIS();break;}
+/* Left Ctrl, Space or Enter start the game; Alt+Enter only toggles fullscreen */
+if ((widjet.Event.key[SDL_SCANCODE_LCTRL])||(widjet.Event.key[SDL_SCANCODE_SPACE])||
+    (widjet.Event.key[SDL_SCANCODE_RETURN] && !(SDL_GetModState()&SDL_KMOD_ALT))||
+    (widjet.Event.JoyButton0)) {reset_Score_TTRIS();break;}
 delay(33);
 TIMER_1=(TIMER_1<14)?TIMER_1+1:0;
 Flip_intro_TTRIS(&TIMER_1);
